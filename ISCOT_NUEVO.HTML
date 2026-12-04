@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISCOT-GOP - Gestión Operativa y de Personal</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    html, body { margin: 0; padding: 0; background-color: #ffffff; color: #111827; min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* Colores Oficiales ISCOT */
+    .logo-is { color: #16a34a; }
+    .logo-cot { color: #111827; }
+
+    /* 1. PANTALLA DE BIENVENIDA CON ANIMACIÓN ESPIRAL */
+    #splash-screen {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #ffffff; z-index: 99999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; text-align: center;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+    #splash-screen.oculto { display: none !important; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .spiral-logo {
+      font-size: 6rem; font-weight: 900; letter-spacing: -3px;
+      user-select: none; margin-bottom: 5px; cursor: pointer;
+      animation: pulseLogo 2s infinite ease-in-out;
+    }
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .splash-sub {
+      margin-top: 10px; font-size: 1.15rem; font-weight: 800; color: #1f2937;
+      letter-spacing: 2px; text-transform: uppercase;
+    }
+    .splash-line {
+      width: 100px; height: 4px; background-color: #16a34a; border-radius: 2px;
+      margin: 16px auto 32px auto;
+    }
+    .btn-entrar-splash {
+      background-color: #16a34a; color: #ffffff; border: none; border-radius: 12px;
+      padding: 16px 40px; font-size: 1.2rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 15px rgba(22, 163, 74, 0.35);
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-entrar-splash:hover { background-color: #15803d; transform: translateY(-2px); }
+
+    /* 2. PANTALLA DE ACCESO SUPERVISOR */
+    #login-screen {
+      min-height: 100vh; background-color: #ffffff;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 430px; background: #ffffff;
+      border: 2px solid #e5e7eb; border-radius: 16px; padding: 36px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+    .login-header { text-align: center; margin-bottom: 28px; }
+    .login-title { font-size: 3.4rem; font-weight: 900; letter-spacing: -1.5px; margin: 0 0 6px 0; }
+    .login-subtitle { font-size: 0.88rem; color: #4b5563; margin: 0; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 0.88rem; font-weight: 700; color: #111827; margin-bottom: 6px; }
+    .form-input {
+      width: 100%; padding: 12px 14px; background: #ffffff;
+      border: 1px solid #d1d5db; border-radius: 10px; font-size: 0.95rem; color: #111827;
+    }
+    .form-input:focus { outline: none; border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15); }
+
+    .btn-green {
+      width: 100%; background-color: #16a34a; color: #ffffff; border: none; border-radius: 10px;
+      padding: 14px 20px; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-green:hover { background-color: #15803d; }
+
+    /* 3. PANEL PRINCIPAL */
+    #app-panel { min-height: 100vh; background-color: #f9fafb; display: flex; flex-direction: column; }
+    .topbar { background-color: #ffffff; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; z-index: 50; }
+    .topbar-inner {
+      max-width: 1260px; margin: 0 auto; padding: 12px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand-area { display: flex; align-items: center; gap: 14px; }
+    .brand-logo { font-size: 2rem; font-weight: 900; letter-spacing: -1px; }
+    .brand-tag {
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+      color: #4b5563; border-left: 2px solid #16a34a; padding-left: 14px;
+    }
+    .user-area { display: flex; align-items: center; gap: 10px; }
+    .user-info { text-align: right; }
+    .user-name { font-size: 0.9rem; font-weight: 700; color: #111827; }
+    .user-legajo { font-size: 0.78rem; font-weight: 700; color: #16a34a; }
+
+    .btn-small {
+      padding: 7px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; border: 1px solid #d1d5db; background: #f3f4f6; color: #374151;
+    }
+    .btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .btn-share { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+    .btn-share:hover { background: #dcfce7; }
+
+    .btn-print {
+      background-color: #0284c7; color: #ffffff; border: none; border-radius: 8px;
+      padding: 7px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-print:hover { background-color: #0369a1; }
+
+    .nav-tabs {
+      max-width: 1260px; margin: 0 auto; padding: 0 20px 12px 20px;
+      display: flex; gap: 8px; overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 9px 15px; border-radius: 8px; font-size: 0.85rem; font-weight: 700;
+      border: 1px solid #d1d5db; background: #ffffff; color: #1f2937;
+      cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn:hover { background: #f3f4f6; }
+    .tab-btn.active {
+      background-color: #16a34a; color: #ffffff; border-color: #16a34a;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+    }
+
+    /* Subtabs para los turnos */
+    .subnav-tabs {
+      display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid #e5e7eb; padding-bottom: 12px;
+    }
+    .subtab-btn {
+      padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 700;
+      border: 1px solid #d1d5db; background: #f3f4f6; color: #374151; cursor: pointer;
+    }
+    .subtab-btn.active {
+      background-color: #0284c7; color: #ffffff; border-color: #0284c7;
+    }
+
+    .main-container { max-width: 1260px; width: 100%; margin: 0 auto; padding: 24px 20px; flex: 1; }
+    .card {
+      background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px;
+      padding: 24px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+    }
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 20px;
+    }
+    .card-title { font-size: 1.25rem; font-weight: 800; color: #111827; margin: 0 0 4px 0; }
+    .card-desc { font-size: 0.85rem; color: #6b7280; margin: 0; }
+
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: #f3f4f6; color: #1f2937; border: 1px solid #e5e7eb;
+    }
+    .badge-green { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+    .badge-blue { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .badge-purple { background: #faf5ff; color: #7e22ce; border-color: #f3e8ff; }
+    .badge-amber { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .badge-red { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; padding: 16px; background: #f9fafb;
+      border: 1px solid #e5e7eb; border-radius: 12px; margin-bottom: 20px;
+    }
+    .form-grid input, .form-grid select, .form-grid datalist {
+      padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px;
+      font-size: 0.88rem; background: #ffffff; color: #111827;
+      width: 100%; max-width: 100%; text-overflow: ellipsis;
+    }
+    .form-grid button {
+      padding: 9px 16px; background: #16a34a; color: #ffffff; border: none;
+      border-radius: 8px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+    .form-grid button:hover { background: #15803d; }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .search-input {
+      padding: 7px 12px; border: 1px solid #d1d5db; border-radius: 8px;
+      font-size: 0.85rem; width: 260px; max-width: 100%;
+    }
+
+    .table-wrap { overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    thead { background: #f3f4f6; color: #374151; font-size: 0.75rem; text-transform: uppercase; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid #e5e7eb; font-size: 0.88rem; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f9fafb; }
+    .text-right { text-align: right; }
+    .action-link { background: none; border: none; font-size: 0.78rem; font-weight: 700; cursor: pointer; padding: 2px 6px; }
+    .link-red { color: #dc2626; }
+    .link-red:hover { text-decoration: underline; }
+    .link-blue { color: #0284c7; }
+    .link-blue:hover { text-decoration: underline; }
+    .btn-mini { padding: 4px 9px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; border: none; cursor: pointer; }
+
+    /* MODAL DE COMPARTIR */
+    #modal-compartir {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5); z-index: 10000;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-card {
+      background: #ffffff; width: 100%; max-width: 420px;
+      border-radius: 16px; padding: 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .modal-title { font-size: 1.2rem; font-weight: 800; margin: 0 0 8px 0; color: #111827; }
+    .modal-desc { font-size: 0.88rem; color: #4b5563; margin: 0 0 20px 0; }
+    .modal-btns { display: flex; flex-direction: column; gap: 10px; }
+    .btn-modal {
+      padding: 12px 16px; border-radius: 10px; font-size: 0.9rem; font-weight: 700;
+      cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-wapp { background: #25d366; color: #ffffff; }
+    .btn-wapp:hover { background: #20ba5a; }
+    .btn-email { background: #0284c7; color: #ffffff; }
+    .btn-email:hover { background: #0369a1; }
+    .btn-close-modal { background: #f3f4f6; color: #374151; }
+    .btn-close-modal:hover { background: #e5e7eb; }
+
+    @media print {
+      body { background-color: #ffffff; color: #000000; }
+      .topbar, .form-grid, .toolbar, .action-link, .btn-print, .btn-mini, .text-right { display: none !important; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .main-container { padding: 0; max-width: 100%; }
+      table { width: 100%; border: 1px solid #ccc; }
+      th, td { border: 1px solid #ccc; padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. PANTALLA DE BIENVENIDA CON ANIMACIÓN EN ESPIRAL -->
+  <div id="splash-screen">
+    <div class="spiral-logo" onclick="irAlLogin()" title="Hacé clic para ingresar">
+      <span class="logo-is">IS</span><span class="logo-cot">COT</span>
+    </div>
+    <div class="splash-sub">ISCOT-GOP • Gestión Operativa y de Personal</div>
+    <div class="splash-line"></div>
+    <button type="button" onclick="irAlLogin()" class="btn-entrar-splash">INGRESAR AL SISTEMA</button>
+  </div>
+
+  <!-- 2. PANTALLA DE ACCESO SUPERVISOR -->
+  <div id="login-screen" class="hidden">
+    <div class="login-card">
+      <div class="login-header">
+        <h1 class="login-title"><span class="logo-is">IS</span><span class="logo-cot">COT</span></h1>
+        <p class="login-subtitle">ISCOT-GOP • Gestión Operativa y de Personal</p>
+      </div>
+
+      <div class="form-group">
+        <label for="sup-nombre" class="form-label">Nombre del Supervisor</label>
+        <input type="text" id="sup-nombre" class="form-input" value="Romero Leonardo" placeholder="Ej: Romero Leonardo" />
+      </div>
+
+      <div class="form-group">
+        <label for="sup-legajo" class="form-label">Legajo</label>
+        <input type="text" id="sup-legajo" class="form-input" value="14958" placeholder="Ej: 14958" />
+      </div>
+
+      <button type="button" onclick="ingresarAlSistema()" class="btn-green">Ingresar a panel</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE COMPARTIR -->
+  <div id="modal-compartir" class="hidden">
+    <div class="modal-card">
+      <h3 class="modal-title">📤 Compartir Aplicación ISCOT-GOP</h3>
+      <p class="modal-desc">Elegí cómo querés enviar o compartir esta herramienta operativa:</p>
+      <div class="modal-btns">
+        <button type="button" onclick="compartirWhatsApp()" class="btn-modal btn-wapp">💬 Compartir por WhatsApp</button>
+        <button type="button" onclick="compartirEmail()" class="btn-modal btn-email">✉️ Enviar por Correo Electrónico</button>
+        <button type="button" onclick="cerrarModalCompartir()" class="btn-modal btn-close-modal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. PANEL PRINCIPAL (6 MÓDULOS) -->
+  <div id="app-panel" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-area">
+          <div class="brand-logo"><span class="logo-is">IS</span><span class="logo-cot">COT</span></div>
+          <span class="brand-tag">ISCOT-GOP • Panel de Supervisión</span>
+        </div>
+
+        <div class="user-area">
+          <div class="user-info">
+            <div id="header-sup-nombre" class="user-name">Romero Leonardo</div>
+            <div id="header-sup-legajo" class="user-legajo">Legajo: 14958</div>
+          </div>
+          <button type="button" onclick="abrirModalCompartir()" class="btn-small btn-share" title="Compartir app">📤 Compartir App</button>
+          <button type="button" onclick="verIntro()" class="btn-small">▶ Intro</button>
+          <button type="button" onclick="cerrarSesion()" class="btn-small btn-danger">Salir</button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button type="button" onclick="cambiarModulo('turnos')" id="tab-turnos" class="tab-btn active">1. Turnos y Dotación</button>
+        <button type="button" onclick="cambiarModulo('stock')" id="tab-stock" class="tab-btn">2. Stock Indumentaria</button>
+        <button type="button" onclick="cambiarModulo('entrega')" id="tab-entrega" class="tab-btn">3. Entrega Indumentaria</button>
+        <button type="button" onclick="cambiarModulo('plus')" id="tab-plus" class="tab-btn">4. Plus Cabinero</button>
+        <button type="button" onclick="cambiarModulo('navidad')" id="tab-navidad" class="tab-btn">5. Entrega Caja Navideña</button>
+        <button type="button" onclick="cambiarModulo('mejoras')" id="tab-mejoras" class="tab-btn">6. Tareas de Mejora</button>
+      </nav>
+    </header>
+
+    <main class="main-container">
+      <!-- MÓDULO 1: TURNOS Y DOTACIÓN (CON SOLAPAS DE TURNOS) -->
+      <section id="mod-turnos" class="mod-section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Control Rápido de Turnos, Dotación y Asistencia</h2>
+              <p class="card-desc">Cargá nuevos operarios a la dotación o registrá la asistencia masiva por turno</p>
+            </div>
+            <div class="badges">
+              <button type="button" onclick="window.print()" class="btn-print">🖨️ Imprimir Planilla</button>
+            </div>
+          </div>
+
+          <!-- Solapas internas para Turno Mañana, Tarde y Noche -->
+          <div class="subnav-tabs">
+            <button type="button" onclick="cambiarTurnoTab('Mañana')" id="subtab-Mañana" class="subtab-btn active">☀️ Turno Mañana</button>
+            <button type="button" onclick="cambiarTurnoTab('Tarde')" id="subtab-Tarde" class="subtab-btn">🌤️ Turno Tarde</button>
+            <button type="button" onclick="cambiarTurnoTab('Noche')" id="subtab-Noche" class="subtab-btn">🌙 Turno Noche</button>
+          </div>
+
+          <!-- CONTENEDOR ESPECÍFICO DE CADA TURNO -->
+          <div id="turno-contenido-container">
+            <!-- Se renderiza dinámicamente según la solapa activa -->
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 2: STOCK -->
+      <section id="mod-stock" class="mod-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Stock de Indumentaria y EPP</h2>
+              <p class="card-desc">Inventario real disponible en depósito por prenda y talle</p>
+            </div>
+            <div class="badges">
+              <span class="badge" id="count-stock-total">Unidades totales: 0</span>
+              <button type="button" onclick="window.print()" class="btn-print">🖨️ Imprimir Planilla</button>
+            </div>
+          </div>
+
+          <form id="form-stock" class="form-grid">
+            <input type="text" id="s-prenda" placeholder="Prenda (Ej: Pantalón Grafa Reforzado)" />
+            <input type="text" id="s-talle" placeholder="Talle (Ej: 42 / XL)" />
+            <input type="number" id="s-cantidad" min="1" placeholder="Cantidad" />
+            <button type="submit">+ Ingresar Stock</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Prenda / Elemento</th>
+                  <th>Talle</th>
+                  <th>Disponible</th>
+                  <th>Estado Stock</th>
+                  <th class="text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-stock"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 3: ENTREGA INDUMENTARIA -->
+      <section id="mod-entrega" class="mod-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Entrega de Stock de Indumentaria al Personal</h2>
+              <p class="card-desc">Registro histórico con autocompletado por legajo o nombre</p>
+            </div>
+            <div class="badges">
+              <span class="badge badge-green" id="count-entregas">Entregas: 0</span>
+              <button type="button" onclick="window.print()" class="btn-print">🖨️ Imprimir Planilla</button>
+            </div>
+          </div>
+
+          <form id="form-entrega" class="form-grid">
+            <input type="date" id="e-fecha" required />
+            <input type="text" id="e-legajo" list="lista-legajos" placeholder="Legajo Operario" oninput="autocompletarPorLegajo('e')" onchange="autocompletarPorLegajo('e')" />
+            <input type="text" id="e-operario" list="lista-operarios" placeholder="Nombre del Operario" oninput="autocompletarPorNombre('e')" onchange="autocompletarPorNombre('e')" />
+            <input type="text" id="e-prenda" placeholder="Descripción / Prenda y Talle" />
+            <input type="number" id="e-cantidad" min="1" value="1" placeholder="Cant." />
+            <button type="submit">Registrar Entrega</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Legajo</th>
+                  <th>Operario</th>
+                  <th>Descripción / Prenda y Talle</th>
+                  <th>Cantidad</th>
+                  <th class="text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-entregas"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 4: PLUS CABINERO -->
+      <section id="mod-plus" class="mod-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Control de Plus Cabinero</h2>
+              <p class="card-desc">Registro de entradas a cabina con autocompletado automático</p>
+            </div>
+            <div class="badges">
+              <span class="badge badge-green" id="total-entradas-plus">Entradas de Cabina: 0</span>
+              <button type="button" onclick="window.print()" class="btn-print">🖨️ Imprimir Planilla</button>
+            </div>
+          </div>
+
+          <form id="form-plus" class="form-grid">
+            <input type="date" id="p-fecha" required />
+            <input type="text" id="p-legajo" list="lista-legajos" placeholder="Legajo" oninput="autocompletarPorLegajo('p')" onchange="autocompletarPorLegajo('p')" />
+            <input type="text" id="p-operario" list="lista-operarios" placeholder="Nombre Operario" oninput="autocompletarPorNombre('p')" onchange="autocompletarPorNombre('p')" />
+            <input type="text" id="p-cabina" placeholder="Cabina / Puesto" />
+            <select id="p-turno">
+              <option value="Turno Mañana" selected>Turno Mañana</option>
+              <option value="Turno Tarde">Turno Tarde</option>
+              <option value="Turno Noche">Turno Noche</option>
+            </select>
+            <input type="number" id="p-entradas" min="1" value="1" placeholder="Cant. Entradas" />
+            <button type="submit">+ Cargar Entrada</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Legajo</th>
+                  <th>Operario</th>
+                  <th>Cabina / Puesto</th>
+                  <th>Turno</th>
+                  <th>Entradas</th>
+                  <th class="text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-plus"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- DATALISTS GLOBALES -->
+      <datalist id="lista-legajos"></datalist>
+      <datalist id="lista-operarios"></datalist>
+
+      <!-- MÓDULO 5: CAJA NAVIDEÑA -->
+      <section id="mod-navidad" class="mod-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Caja Navideña y Entrega de Caja Navideña</h2>
+              <p class="card-desc">Control de entrega basado exactamente en el plantel de la dotación</p>
+            </div>
+            <div class="badges">
+              <span class="badge badge-green" id="count-nav-entregadas">Entregadas: 0</span>
+              <span class="badge badge-amber" id="count-nav-pendientes">Pendientes: 0</span>
+              <button type="button" onclick="window.print()" class="btn-print">🖨️ Imprimir Planilla</button>
+            </div>
+          </div>
+
+          <form id="form-navidad" class="form-grid">
+            <input type="text" id="n-legajo" list="lista-legajos" placeholder="Legajo" oninput="autocompletarPorLegajoNavidad()" onchange="autocompletarPorLegajoNavidad()" />
+            <input type="text" id="n-operario" list="lista-operarios" placeholder="Nombre del Operario" oninput="autocompletarPorNombreNavidad()" onchange="autocompletarPorNombreNavidad()" />
+            <select id="n-estado">
+              <option value="Entregada" selected>Entregada</option>
+              <option value="Pendiente">Pendiente de retiro</option>
+            </select>
+            <button type="submit">+ Registrar Operario</button>
+          </form>
+
+          <div class="toolbar">
+            <div></div>
+            <input type="text" id="buscar-navidad" onkeyup="renderNavidad()" placeholder="Buscar por legajo o nombre..." class="search-input" />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Legajo</th>
+                  <th>Nombre del Operario</th>
+                  <th>Fecha / Hora Entrega</th>
+                  <th>Estado</th>
+                  <th class="text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-navidad"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 6: TAREAS DE MEJORA -->
+      <section id="mod-mejoras" class="mod-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Tareas de Mejora Continua</h2>
+              <p class="card-desc">Seguimiento de acciones correctivas, orden, limpieza y mejoras en planta</p>
+            </div>
+            <div class="badges">
+              <span class="badge badge-green" id="count-mejoras">Pendientes: 0</span>
+              <button type="button" onclick="window.print()" class="btn-print">🖨️ Imprimir Planilla</button>
+            </div>
+          </div>
+
+          <form id="form-mejoras" class="form-grid">
+            <input type="date" id="m-fecha" required />
+            <input type="text" id="m-sector" placeholder="Sector (Ej: Cabinas / Perchas)" />
+            <input type="text" id="m-tarea" placeholder="Descripción de la tarea de mejora..." />
+            <input type="text" id="m-responsable" placeholder="Responsable / Legajo" />
+            <select id="m-estado">
+              <option value="Pendiente" selected>Pendiente</option>
+              <option value="En curso">En curso</option>
+              <option value="Completada">Completada</option>
+            </select>
+            <button type="submit">+ Registrar Mejora</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Sector</th>
+                  <th>Descripción de Tarea de Mejora</th>
+                  <th>Responsable</th>
+                  <th>Estado</th>
+                  <th class="text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-mejoras"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    var DB_KEY = 'iscot_gop_v79';
+    var db = null;
+    var turnoActivo = 'Mañana';
+
+    function obtenerDatosHistoricosDefinitivos() {
+      return {
+        dotacionMañana: [
+          { legajo: '6869', operario: 'FERREYRA JUAN', sector: 'PARQUISTA' },
+          { legajo: '5633', operario: 'SAES PUSARI CLAUDIA', sector: 'PLANTA' },
+          { legajo: '9746', operario: 'MELIAN GONZALO', sector: 'PLANTA' },
+          { legajo: '14605', operario: 'SAUCEDO GABRIEL', sector: 'PERCHAS' },
+          { legajo: '7244', operario: 'PEREYRA NELIDA', sector: 'PERCHAS' },
+          { legajo: '14909', operario: 'DIAZ BENJAMIN', sector: 'PLANTA' },
+          { legajo: '15104', operario: 'ESCUDERO ARIEL', sector: 'PLANTA' },
+          { legajo: '15168', operario: 'LEIVA JONATAN', sector: 'PERCHAS' },
+          { legajo: '15493', operario: 'LUCHINI SANTIAGO', sector: 'PERCHAS' },
+          { legajo: '15492', operario: 'ALMIRON MARCELO', sector: 'PARQUISTA' },
+          { legajo: '15219', operario: 'LOPEZ FABRICIO', sector: 'PLANTA' },
+          { legajo: '15382', operario: 'CORONEL MATEO', sector: 'CABINERO' },
+          { legajo: '14857', operario: 'VALLEJOS MARCOS', sector: 'PLANTA' },
+          { legajo: '14011', operario: 'GOMEZ CARLOS', sector: 'PLANTA' },
+          { legajo: '14012', operario: 'PEREZ MARIA', sector: 'PERCHAS' },
+          { legajo: '14013', operario: 'RODRIGUEZ ESTEBAN', sector: 'PARQUISTA' },
+          { legajo: '14014', operario: 'GIMENEZ ANALIA', sector: 'PLANTA' },
+          { legajo: '14015', operario: 'BENITEZ HECTOR', sector: 'CABINERO' },
+          { legajo: '14016', operario: 'MEDINA SILVIA', sector: 'PERCHAS' },
+          { legajo: '14017', operario: 'ACUÑA JAVIER', sector: 'PLANTA' },
+          { legajo: '14018', operario: 'MARTINEZ LAURA', sector: 'PARQUISTA' },
+          { legajo: '14019', operario: 'ROMERO DANIEL', sector: 'PLANTA' },
+          { legajo: '14020', operario: 'ALVAREZ PATRICIA', sector: 'PERCHAS' },
+          { legajo: '14021', operario: 'RUIZ ROBERTO', sector: 'CABINERO' },
+          { legajo: '14022', operario: 'SANCHEZ MONICA', sector: 'PLANTA' },
+          { legajo: '14023', operario: 'TORRES GABRIELA', sector: 'PARQUISTA' },
+          { legajo: '14024', operario: 'RAMIREZ LUIS', sector: 'PLANTA' },
+          { legajo: '14025', operario: 'FLORES ANDREA', sector: 'PERCHAS' },
+          { legajo: '14026', operario: 'GONZALEZ MARCELA', sector: 'PLANTA' },
+          { legajo: '14027', operario: 'SOSA JORGE', sector: 'CABINERO' },
+          { legajo: '14028', operario: 'DIAS CRISTIAN', sector: 'PARQUISTA' },
+          { legajo: '14029', operario: 'CASTILLO VALERIA', sector: 'PLANTA' },
+          { legajo: '14030', operario: 'JIMENEZ PABLO', sector: 'PERCHAS' },
+          { legajo: '14031', operario: 'MORENO DANIELA', sector: 'PLANTA' },
+          { legajo: '14032', operario: 'SILVA DIEGO', sector: 'PARQUISTA' },
+          { legajo: '14033', operario: 'ROJAS NATALIA', sector: 'CABINERO' },
+          { legajo: '14034', operario: 'MOLINA SERGIO', sector: 'PLANTA' },
+          { legajo: '14035', operario: 'ORTIZ CARINA', sector: 'PERCHAS' },
+          { legajo: '14036', operario: 'CARDOSO FERNANDO', sector: 'PLANTA' },
+          { legajo: '14037', operario: 'PERALTA CECILIA', sector: 'PARQUISTA' },
+          { legajo: '14038', operario: 'AGUIRRE MARTIN', sector: 'PLANTA' },
+          { legajo: '14039', operario: 'MEDINA CLAUDIA', sector: 'CABINERO' },
+          { legajo: '14040', operario: 'VARGAS GUSTAVO', sector: 'PERCHAS' },
+          { legajo: '14041', operario: 'CASTRO ROMINA', sector: 'PLANTA' },
+          { legajo: '14042', operario: 'PAEZ ALEJANDRO', sector: 'PARQUISTA' },
+          { legajo: '14043', operario: 'RIOS VERONICA', sector: 'PLANTA' },
+          { legajo: '14044', operario: 'CABRERA MAURO', sector: 'PERCHAS' },
+          { legajo: '14045', operario: 'MEDINA JESICA', sector: 'CABINERO' },
+          { legajo: '14046', operario: 'DOMINGUEZ FACUNDO', sector: 'PLANTA' },
+          { legajo: '14047', operario: 'PAEZ GISELA', sector: 'PARQUISTA' },
+          { legajo: '14048', operario: 'FERNANDEZ HERNAN', sector: 'PLANTA' },
+          { legajo: '14049', operario: 'GOMEZ SOLEDAD', sector: 'PERCHAS' },
+          { legajo: '14050', operario: 'LOPEZ ESTEBAN', sector: 'CABINERO' },
+          { legajo: '14051', operario: 'PEREZ JAVIER', sector: 'PLANTA' }
+        ],
+        dotacionTarde: [
+          { legajo: '14910', operario: 'GOMEZ LUCAS', sector: 'PLANTA' },
+          { legajo: '15105', operario: 'BENITEZ CARLA', sector: 'PERCHAS' }
+        ],
+        dotacionNoche: [
+          { legajo: '14911', operario: 'SILVA MARCOS', sector: 'CABINERO' }
+        ],
+        turnos: [
+          { id: 101, fecha: '2026-12-03', legajo: '6869', operario: 'FERREYRA JUAN', turno: 'Turno Mañana', sector: 'PARQUISTA', estado: 'Presente' },
+          { id: 102, fecha: '2026-12-03', legajo: '5633', operario: 'SAES PUSARI CLAUDIA', turno: 'Turno Mañana', sector: 'PLANTA', estado: 'Presente' }
+        ],
+        mejoras: [
+          { id: 201, fecha: '2026-11-24', sector: 'Cabinas', tarea: 'Señalización de pasillo seguro en sector Cabinas', responsable: 'Carlos Méndez', estado: 'En curso' },
+          { id: 202, fecha: '2026-11-20', sector: 'Perchas', tarea: 'Reorganización de percheros y limpieza general de zona de guardado', responsable: 'Romero Leonardo', estado: 'Completada' }
+        ],
+        stock: [
+          { id: 301, prenda: 'Campera Polar', talle: 'XL', cantidad: 4 },
+          { id: 302, prenda: 'Pantalón Grafa Reforzado', talle: '50', cantidad: 2 },
+          { id: 311, prenda: 'Botas de Lluvia', talle: '40-43', cantidad: 15 }
+        ],
+        entregas: [
+          { id: 401, fecha: '2026-12-03', legajo: '14909', operario: 'DIAZ BENJAMIN', prenda: 'BOTAS DE LLUVIA TALLE 43', cantidad: 1 }
+        ],
+        plus: [],
+        navidad: []
+      };
+    }
+
+    try {
+      var guardado = localStorage.getItem(DB_KEY);
+      if (guardado) {
+        db = JSON.parse(guardado);
+      }
+    } catch (e) {
+      db = null;
+    }
+
+    if (!db || typeof db !== 'object' || !db.dotacionMañana) {
+      db = obtenerDatosHistoricosDefinitivos();
+      db.navidad = db.dotacionMañana.map(function(d, index) {
+        return {
+          id: 500 + index,
+          legajo: d.legajo,
+          operario: d.operario,
+          fecha: index < 40 ? '03/12/2026 11:00' : '---',
+          estado: index < 40 ? 'Entregada' : 'Pendiente'
+        };
+      });
+      try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(err) {}
+    }
+
+    function guardarDB() {
+      try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+    }
+
+    function irAlLogin() {
+      var splash = document.getElementById('splash-screen');
+      if (splash) splash.classList.add('oculto');
+      var login = document.getElementById('login-screen');
+      if (login) login.classList.remove('hidden');
+    }
+
+    function verIntro() {
+      var splash = document.getElementById('splash-screen');
+      var login = document.getElementById('login-screen');
+      var panel = document.getElementById('app-panel');
+      if (panel) panel.classList.add('hidden');
+      if (login) login.classList.add('hidden');
+      if (splash) splash.classList.remove('oculto');
+    }
+
+    function ingresarAlSistema() {
+      var inputNombre = document.getElementById('sup-nombre');
+      var inputLegajo = document.getElementById('sup-legajo');
+      
+      var nombre = (inputNombre && inputNombre.value.trim()) ? inputNombre.value.trim() : 'Romero Leonardo';
+      var legajo = (inputLegajo && inputLegajo.value.trim()) ? inputLegajo.value.trim() : '14958';
+
+      var headerNombre = document.getElementById('header-sup-nombre');
+      var headerLegajo = document.getElementById('header-sup-legajo');
+      if (headerNombre) headerNombre.textContent = nombre;
+      if (headerLegajo) headerLegajo.textContent = 'Legajo: ' + legajo;
+      
+      var splash = document.getElementById('splash-screen');
+      if (splash) splash.classList.add('oculto');
+      var login = document.getElementById('login-screen');
+      if (login) login.classList.add('hidden');
+      var panel = document.getElementById('app-panel');
+      if (panel) panel.classList.remove('hidden');
+      
+      renderizarTodo();
+    }
+
+    function cerrarSesion() {
+      var panel = document.getElementById('app-panel');
+      if (panel) panel.classList.add('hidden');
+      var login = document.getElementById('login-screen');
+      if (login) login.classList.remove('hidden');
+    }
+
+    function cambiarModulo(mod) {
+      var secs = document.querySelectorAll('.mod-section');
+      for (var i = 0; i < secs.length; i++) secs[i].classList.add('hidden');
+      var tabs = document.querySelectorAll('.tab-btn');
+      for (var j = 0; j < tabs.length; j++) tabs[j].classList.remove('active');
+      var modSec = document.getElementById('mod-' + mod);
+      if (modSec) modSec.classList.remove('hidden');
+      var tabBtn = document.getElementById('tab-' + mod);
+      if (tabBtn) tabBtn.classList.add('active');
+    }
+
+    function cambiarTurnoTab(nombreTurno) {
+      turnoActivo = nombreTurno;
+      var btnMañana = document.getElementById('subtab-Mañana');
+      var btnTarde = document.getElementById('subtab-Tarde');
+      var btnNoche = document.getElementById('subtab-Noche');
+
+      if (btnMañana) btnMañana.className = 'subtab-btn' + (nombreTurno === 'Mañana' ? ' active' : '');
+      if (btnTarde) btnTarde.className = 'subtab-btn' + (nombreTurno === 'Tarde' ? ' active' : '');
+      if (btnNoche) btnNoche.className = 'subtab-btn' + (nombreTurno === 'Noche' ? ' active' : '');
+
+      renderizarTurnoActivoHTML();
+    }
+
+    function obtenerDotacionTurno(t) {
+      if (!db) return [];
+      if (t === 'Mañana') return db.dotacionMañana;
+      if (t === 'Tarde') return db.dotacionTarde;
+      if (t === 'Noche') return db.dotacionNoche;
+      return db.dotacionMañana;
+    }
+
+    function renderizarTurnoActivoHTML() {
+      var container = document.getElementById('turno-contenido-container');
+      if (!container) return;
+
+      var nombreCompletoTurno = 'Turno ' + turnoActivo;
+
+      var html = `
+        <form id="form-nueva-dotacion-${turnoActivo}" class="form-grid" style="background: #f0fdf4; border-color: #bbf7d0; margin-bottom: 20px;" onsubmit="agregarOperarioTurno(event, '${nombreCompletoTurno}')">
+          <input type="text" id="nd-legajo-${turnoActivo}" placeholder="Legajo (Ej: 14909)" required />
+          <input type="text" id="nd-operario-${turnoActivo}" placeholder="Nombre y Apellido Operario" required />
+          <input type="text" id="nd-sector-${turnoActivo}" placeholder="Sector (Ej: PLANTA / PERCHAS)" required />
+          <button type="submit" style="background:#16a34a;">+ Agregar a ${nombreCompletoTurno}</button>
+        </form>
+
+        <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; margin-bottom: 24px;">
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+              <div>
+                <label class="form-label" style="margin-bottom:4px;">Fecha del Turno:</label>
+                <input type="date" id="masivo-fecha-${turnoActivo}" class="form-input" style="width: auto;" />
+              </div>
+              <div>
+                <label class="form-label" style="margin-bottom:4px;">Turno Seleccionado:</label>
+                <input type="text" class="form-input" value="${nombreCompletoTurno}" readonly style="background:#e5e7eb; width: auto; font-weight:700;" />
+              </div>
+            </div>
+            <button type="button" onclick="guardarAsistenciaMasiva('${nombreCompletoTurno}')" class="btn-green" style="width: auto; padding: 11px 22px;">💾 Guardar Asistencia de ${nombreCompletoTurno}</button>
+          </div>
+
+          <div class="table-wrap" style="background: #fff; max-height: 380px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Legajo</th>
+                  <th>Operario / Nombre</th>
+                  <th>Sector Habitual</th>
+                  <th>Estado de Asistencia</th>
+                  <th class="text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-masiva-${turnoActivo}"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-header" style="margin-top: 30px; margin-bottom: 12px;">
+          <h3 style="font-size: 1.05rem; font-weight: 800; margin: 0;">Historial de Turnos Guardados (${nombreCompletoTurno})</h3>
+          <input type="text" id="buscar-turno-${turnoActivo}" onkeyup="renderTurnos()" placeholder="Buscar fecha, legajo u operario..." class="search-input" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Legajo</th>
+                <th>Operario</th>
+                <th>Turno</th>
+                <th>Sector</th>
+                <th>Estado</th>
+                <th class="text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-turnos-${turnoActivo}"></tbody>
+          </table>
+        </div>
+      `;
+
+      container.innerHTML = html;
+
+      var hoyISO = new Date().toISOString().split('T')[0];
+      var inputFecha = document.getElementById('masivo-fecha-' + turnoActivo);
+      if (inputFecha && !inputFecha.value) inputFecha.value = hoyISO;
+
+      renderTurnos();
+    }
+
+    function abrirModalCompartir() {
+      var modal = document.getElementById('modal-compartir');
+      if (modal) modal.classList.remove('hidden');
+    }
+    function cerrarModalCompartir() {
+      var modal = document.getElementById('modal-compartir');
+      if (modal) modal.classList.add('hidden');
+    }
+    function compartirWhatsApp() {
+      var texto = encodeURIComponent("¡Hola! Te comparto la aplicación ISCOT-GOP con el control de turnos, stock y entregas.");
+      window.open("https://api.whatsapp.com/send?text=" + texto, "_blank");
+      cerrarModalCompartir();
+    }
+    function compartirEmail() {
+      var asunto = encodeURIComponent("Aplicación ISCOT-GOP - Gestión Operativa y de Personal");
+      var cuerpo = encodeURIComponent("Hola,\n\nTe comparto el sistema ISCOT-GOP para la gestión operativa y de personal.\n\nSaludos cordiales.");
+      window.open("mailto:?subject=" + asunto + "&body=" + cuerpo, "_blank");
+      cerrarModalCompartir();
+    }
+
+    function actualizarListasOperarios() {
+      var mapa = {};
+      try {
+        ['Mañana', 'Tarde', 'Noche'].forEach(function(t) {
+          var dot = obtenerDotacionTurno(t);
+          if (Array.isArray(dot)) {
+            dot.forEach(function(d) { if (d && d.legajo && d.operario) mapa[String(d.legajo).trim()] = { nombre: String(d.operario).trim(), sector: d.sector || 'Producción' }; });
+          }
+        });
+      } catch (err) {}
+
+      var opcionesLegajos = '';
+      var opcionesNombres = '';
+      for (var leg in mapa) {
+        opcionesLegajos += '<option value="' + leg + '">' + mapa[leg].nombre + '</option>';
+        opcionesNombres += '<option value="' + mapa[leg].nombre + '">' + leg + '</option>';
+      }
+      var elLeg = document.getElementById('lista-legajos');
+      var elNom = document.getElementById('lista-operarios');
+      if (elLeg) elLeg.innerHTML = opcionesLegajos;
+      if (elNom) elNom.innerHTML = opcionesNombres;
+      
+      return mapa;
+    }
+
+    function autocompletarPorLegajo(pref) {
+      var elLegInput = document.getElementById(pref + '-legajo');
+      var elOpInput = document.getElementById(pref + '-operario');
+      if (!elLegInput || !elOpInput) return;
+      var legVal = elLegInput.value.trim();
+      var mapa = actualizarListasOperarios();
+      if (mapa[legVal]) elOpInput.value = mapa[legVal].nombre;
+    }
+
+    function autocompletarPorNombre(pref) {
+      var elLegInput = document.getElementById(pref + '-legajo');
+      var elOpInput = document.getElementById(pref + '-operario');
+      if (!elLegInput || !elOpInput) return;
+      var nomVal = elOpInput.value.trim().toLowerCase();
+      var matchLeg = '';
+      ['Mañana', 'Tarde', 'Noche'].forEach(function(t) {
+        var dot = obtenerDotacionTurno(t);
+        dot.forEach(function(d) {
+          if (d.operario.trim().toLowerCase() === nomVal) matchLeg = d.legajo;
+        });
+      });
+      if (matchLeg) elLegInput.value = matchLeg;
+    }
+
+    function autocompletarPorLegajoNavidad() {
+      var elLeg = document.getElementById('n-legajo');
+      var elOp = document.getElementById('n-operario');
+      if (!elLeg || !elOp) return;
+      var legVal = elLeg.value.trim();
+      var mapa = actualizarListasOperarios();
+      if (mapa[legVal]) elOp.value = mapa[legVal].nombre;
+    }
+
+    function autocompletarPorNombreNavidad() {
+      autocompletarPorNombre('n');
+    }
+
+    function formatearFecha(f) {
+      if (!f) return '---';
+      if (f.indexOf('-') !== -1) {
+        var p = f.split('-');
+        if (p.length === 3) return p[2] + '/' + p[1] + '/' + p[0];
+      }
+      return f;
+    }
+
+    function agregarOperarioTurno(e, nombreTurno) {
+      e.preventDefault();
+      var tKey = turnoActivo;
+      var leg = document.getElementById('nd-legajo-' + tKey).value.trim();
+      var op = document.getElementById('nd-operario-' + tKey).value.trim();
+      var sec = document.getElementById('nd-sector-' + tKey).value.trim();
+      if (!leg || !op || !sec) return;
+
+      var dot = obtenerDotacionTurno(tKey);
+      if (dot.some(function(d) { return d.legajo === leg; })) {
+        alert('El legajo ' + leg + ' ya existe en este turno.');
+        return;
+      }
+
+      dot.push({ legajo: leg, operario: op, sector: sec });
+      if (tKey === 'Mañana') {
+        db.navidad.unshift({ id: Date.now(), legajo: leg, operario: op, fecha: '---', estado: 'Pendiente' });
+      }
+      guardarDB();
+      renderizarTurnoActivoHTML();
+      alert('¡Operario agregado con éxito al ' + nombreTurno + '!');
+    }
+
+    function eliminarOperarioDotacion(legajo, tKey) {
+      if (confirm('¿Eliminar al operario con legajo ' + legajo + '?')) {
+        if (tKey === 'Mañana') db.dotacionMañana = db.dotacionMañana.filter(function(d) { return d.legajo !== legajo; });
+        if (tKey === 'Tarde') db.dotacionTarde = db.dotacionTarde.filter(function(d) { return d.legajo !== legajo; });
+        if (tKey === 'Noche') db.dotacionNoche = db.dotacionNoche.filter(function(d) { return d.legajo !== legajo; });
+        guardarDB();
+        renderizarTurnoActivoHTML();
+      }
+    }
+
+    function guardarAsistenciaMasiva(nombreTurno) {
+      var tKey = turnoActivo;
+      var fechaVal = document.getElementById('masivo-fecha-' + tKey).value;
+      if (!fechaVal) {
+        alert('Por favor seleccioná una fecha.');
+        return;
+      }
+
+      var filas = document.querySelectorAll('#tabla-masiva-' + tKey + ' tr');
+      if (filas.length === 0) {
+        alert('No hay personal en la lista.');
+        return;
+      }
+
+      var count = 0;
+      filas.forEach(function(fila) {
+        var leg = fila.getAttribute('data-legajo');
+        var op = fila.getAttribute('data-operario');
+        var sec = fila.getAttribute('data-sector');
+        var estadoSel = fila.querySelector('.estado-masivo').value;
+
+        if (leg && op) {
+          var existente = db.turnos.find(function(t) { return t.fecha === fechaVal && t.turno === nombreTurno && t.legajo === leg; });
+          if (existente) {
+            existente.estado = estadoSel;
+            existente.sector = sec;
+          } else {
+            db.turnos.unshift({
+              id: Date.now() + Math.random(),
+              fecha: fechaVal,
+              legajo: leg,
+              operario: op,
+              turno: nombreTurno,
+              sector: sec,
+              estado: estadoSel
+            });
+          }
+          count++;
+        }
+      });
+
+      guardarDB();
+      renderTurnos();
+      alert('¡Asistencia guardada con éxito para ' + count + ' operarios de ' + nombreTurno + '!');
+    }
+
+    function editarEstadoTurno(id) {
+      var turnoItem = db.turnos.find(function(t) { return t.id === id; });
+      if (!turnoItem) return;
+
+      var nuevoEstado = prompt("Modificar estado de asistencia para " + turnoItem.operario + ":\nEscribí: Presente, Ausente, Franco, Licencia o Vacaciones", turnoItem.estado || "Presente");
+      if (nuevoEstado !== null) {
+        nuevoEstado = nuevoEstado.trim();
+        var estadosValidos = ["Presente", "Ausente", "Franco", "Licencia", "Vacaciones"];
+        var encontrado = estadosValidos.find(function(e) { return e.toLowerCase() === nuevoEstado.toLowerCase(); });
+        
+        if (encontrado) {
+          turnoItem.estado = encontrado;
+          guardarDB();
+          renderTurnos();
+          alert("¡Estado actualizado correctamente a: " + encontrado + "!");
+        } else {
+          alert("Estado no válido. Ingresá uno de los siguientes: Presente, Ausente, Franco, Licencia o Vacaciones.");
+        }
+      }
+    }
+
+    function renderTurnos() {
+      var tKey = turnoActivo;
+      var nombreCompletoTurno = 'Turno ' + tKey;
+      var tbodyMasiva = document.getElementById('tabla-masiva-' + tKey);
+      
+      if (tbodyMasiva) {
+        var dot = obtenerDotacionTurno(tKey);
+        var htmlM = '';
+        dot.forEach(function(d) {
+          htmlM += '<tr data-legajo="' + d.legajo + '" data-operario="' + d.operario.replace(/"/g, '&quot;') + '" data-sector="' + (d.sector || 'Producción').replace(/["']/g, '') + '">';
+          htmlM += '<td><strong>' + d.legajo + '</strong></td>';
+          htmlM += '<td>' + d.operario + '</td>';
+          htmlM += '<td>' + (d.sector || 'Producción') + '</td>';
+          htmlM += '<td>';
+          htmlM += '<select class="form-input estado-masivo" style="padding: 6px 10px; font-size: 0.82rem;">';
+          htmlM += '<option value="Presente" selected>Presente</option>';
+          htmlM += '<option value="Ausente">Ausente</option>';
+          htmlM += '<option value="Franco">Franco</option>';
+          htmlM += '<option value="Licencia">Licencia</option>';
+          htmlM += '<option value="Vacaciones">Vacaciones</option>';
+          htmlM += '</select>';
+          htmlM += '</td>';
+          htmlM += '<td class="text-right"><button type="button" onclick="eliminarOperarioDotacion(\'' + d.legajo + '\', \'' + tKey + '\')" class="action-link link-red">Eliminar</button></td>';
+          htmlM += '</tr>';
+        });
+        tbodyMasiva.innerHTML = htmlM || '<tr><td colspan="5" style="text-align:center; color:#6b7280; padding:16px;">Sin operarios en este turno.</td></tr>';
+      }
+
+      var q = document.getElementById('buscar-turno-' + tKey) ? document.getElementById('buscar-turno-' + tKey).value.toLowerCase() : '';
+      var tbodyTurnos = document.getElementById('tabla-turnos-' + tKey);
+      if (tbodyTurnos) {
+        var filtrados = db.turnos.filter(function(t) {
+          var matchTurno = (t.turno === nombreCompletoTurno);
+          var matchQuery = (t.fecha || '').toLowerCase().indexOf(q) !== -1 || formatearFecha(t.fecha).toLowerCase().indexOf(q) !== -1 || t.legajo.toLowerCase().indexOf(q) !== -1 || t.operario.toLowerCase().indexOf(q) !== -1;
+          return matchTurno && matchQuery;
+        });
+
+        tbodyTurnos.innerHTML = filtrados.map(function(t) {
+          var badgeClass = 'badge-blue';
+          if (t.turno === 'Turno Tarde') badgeClass = 'badge-green';
+          if (t.turno === 'Turno Noche') badgeClass = 'badge-purple';
+          
+          var estBadge = 'badge-green';
+          if (t.estado === 'Ausente' || t.estado === 'Licencia') estBadge = 'badge-red';
+          else if (t.estado === 'Franco' || t.estado === 'Vacaciones') estBadge = 'badge-amber';
+
+          return '<tr><td>' + formatearFecha(t.fecha) + '</td><td><strong>' + t.legajo + '</strong></td><td>' + t.operario + '</td><td><span class="badge ' + badgeClass + '">' + t.turno + '</span></td><td>' + (t.sector || 'Producción') + '</td><td><span class="badge ' + estBadge + '">' + (t.estado || 'Presente') + '</span></td><td class="text-right"><button type="button" onclick="editarEstadoTurno(' + t.id + ')" class="action-link link-blue" style="margin-right:8px;">✏️ Editar</button><button type="button" onclick="eliminarItem(\'turnos\', ' + t.id + ')" class="action-link link-red">Eliminar</button></td></tr>';
+        }).join('') || '<tr><td colspan="7" style="text-align:center; color:#6b7280; padding:16px;">No hay historial guardado para este turno.</td></tr>';
+      }
+    }
+
+    var formStock = document.getElementById('form-stock');
+    if (formStock) {
+      formStock.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var prenda = document.getElementById('s-prenda').value.trim();
+        var talle = document.getElementById('s-talle').value.trim().toUpperCase();
+        var cantidad = parseInt(document.getElementById('s-cantidad').value, 10);
+        if (!prenda || !talle || isNaN(cantidad)) return;
+
+        var existente = db.stock.find(function(s) { return s.prenda.toLowerCase() === prenda.toLowerCase() && s.talle === talle; });
+        if (existente) existente.cantidad += cantidad;
+        else db.stock.push({ id: Date.now(), prenda: prenda, talle: talle, cantidad: cantidad });
+        guardarDB(); this.reset(); renderStock();
+      });
+    }
+
+    function ajustarStock(id, delta) {
+      var item = db.stock.find(function(s) { return s.id === id; });
+      if (item) { item.cantidad = Math.max(0, item.cantidad + delta); guardarDB(); renderStock(); }
+    }
+
+    function renderStock() {
+      var total = db.stock.reduce(function(acc, s) { return acc + s.cantidad; }, 0);
+      var countStock = document.getElementById('count-stock-total');
+      if (countStock) countStock.textContent = 'Unidades totales: ' + total;
+      var tablaStock = document.getElementById('tabla-stock');
+      if (tablaStock) {
+        tablaStock.innerHTML = db.stock.map(function(s) {
+          return '<tr><td><strong>' + s.prenda + '</strong></td><td>' + s.talle + '</td><td><strong>' + s.cantidad + ' un.</strong></td><td>' + (s.cantidad <= 2 ? '<span class="badge badge-red">Stock Bajo</span>' : '<span class="badge badge-green">Disponible</span>') + '</td><td class="text-right"><button type="button" onclick="ajustarStock(' + s.id + ', -1)" class="btn-mini" style="background:#e5e7eb;color:#111827;margin-right:4px;">-1</button><button type="button" onclick="ajustarStock(' + s.id + ', 1)" class="btn-mini" style="background:#16a34a;color:#fff;margin-right:8px;">+1</button><button type="button" onclick="eliminarItem(\'stock\', ' + s.id + ')" class="action-link link-red">Eliminar</button></td></tr>';
+        }).join('');
+      }
+    }
+
+    var formEntrega = document.getElementById('form-entrega');
+    if (formEntrega) {
+      formEntrega.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var fechaVal = document.getElementById('e-fecha').value;
+        var leg = document.getElementById('e-legajo').value.trim();
+        var op = document.getElementById('e-operario').value.trim();
+        var prendaVal = document.getElementById('e-prenda').value.trim();
+        var cant = parseInt(document.getElementById('e-cantidad').value, 10);
+
+        if (!fechaVal || !leg || !op || !prendaVal || isNaN(cant)) {
+          alert('Por favor complete todos los campos de entrega.');
+          return;
+        }
+
+        db.entregas.unshift({ id: Date.now(), fecha: fechaVal, legajo: leg, operario: op, prenda: prendaVal, cantidad: cant });
+        guardarDB();
+        document.getElementById('e-legajo').value = '';
+        document.getElementById('e-operario').value = '';
+        document.getElementById('e-prenda').value = '';
+        document.getElementById('e-cantidad').value = 1;
+        renderEntregas();
+      });
+    }
+
+    function renderEntregas() {
+      actualizarListasOperarios();
+      var countEnt = document.getElementById('count-entregas');
+      if (countEnt) countEnt.textContent = 'Entregas: ' + db.entregas.length;
+      var tablaEnt = document.getElementById('tabla-entregas');
+      if (tablaEnt) {
+        tablaEnt.innerHTML = db.entregas.map(function(e) {
+          return '<tr><td>' + formatearFecha(e.fecha) + '</td><td><strong>' + e.legajo + '</strong></td><td>' + e.operario + '</td><td>' + e.prenda + '</td><td><strong style="color:#16a34a;">' + e.cantidad + ' un.</strong></td><td class="text-right"><button type="button" onclick="eliminarItem(\'entregas\', ' + e.id + ')" class="action-link link-red">Eliminar</button></td></tr>';
+        }).join('');
+      }
+    }
+
+    var formPlus = document.getElementById('form-plus');
+    if (formPlus) {
+      formPlus.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var fechaVal = document.getElementById('p-fecha').value;
+        var legVal = document.getElementById('p-legajo').value.trim();
+        var opVal = document.getElementById('p-operario').value.trim();
+        var cabVal = document.getElementById('p-cabina').value.trim();
+        var turnoVal = document.getElementById('p-turno').value;
+        var entradasVal = parseInt(document.getElementById('p-entradas').value, 10) || 1;
+
+        if (!fechaVal || !legVal || !opVal || !cabVal) {
+          alert('Por favor complete los datos del Plus Cabinero.');
+          return;
+        }
+
+        db.plus.unshift({ id: Date.now(), fecha: fechaVal, legajo: legVal, operario: opVal, cabina: cabVal, turno: turnoVal, entradas: entradasVal });
+        guardarDB();
+        document.getElementById('p-legajo').value = '';
+        document.getElementById('p-operario').value = '';
+        document.getElementById('p-cabina').value = '';
+        document.getElementById('p-entradas').value = 1;
+        renderPlus();
+      });
+    }
+
+    function renderPlus() {
+      actualizarListasOperarios();
+      var totalEntradas = db.plus.reduce(function(acc, p) { return acc + (parseInt(p.entradas, 10) || 1); }, 0);
+      var totalPlus = document.getElementById('total-entradas-plus');
+      if (totalPlus) totalPlus.textContent = 'Entradas de Cabina: ' + totalEntradas;
+      var tablaPlus = document.getElementById('tabla-plus');
+      if (tablaPlus) {
+        tablaPlus.innerHTML = db.plus.map(function(p) {
+          var ent = p.entradas || 1;
+          var tur = p.turno || 'Turno Mañana';
+          var badgeClass = 'badge-blue';
+          if (tur === 'Turno Tarde') badgeClass = 'badge-green';
+          if (tur === 'Turno Noche') badgeClass = 'badge-purple';
+          return '<tr><td>' + formatearFecha(p.fecha) + '</td><td><strong>' + p.legajo + '</strong></td><td>' + p.operario + '</td><td>' + p.cabina + '</td><td><span class="badge ' + badgeClass + '">' + tur + '</span></td><td><span class="badge badge-green">' + ent + (ent === 1 ? ' entrada' : ' entradas') + '</span></td><td class="text-right"><button type="button" onclick="eliminarItem(\'plus\', ' + p.id + ')" class="action-link link-red">Eliminar</button></td></tr>';
+        }).join('');
+      }
+    }
+
+    var formNavidad = document.getElementById('form-navidad');
+    if (formNavidad) {
+      formNavidad.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var legajo = document.getElementById('n-legajo').value.trim();
+        var operario = document.getElementById('n-operario').value.trim();
+        var estado = document.getElementById('n-estado').value;
+        if (!legajo || !operario) return;
+
+        if (db.navidad.some(function(n) { return n.legajo.toLowerCase() === legajo.toLowerCase(); })) {
+          alert('El legajo ' + legajo + ' ya figura registrado.');
+          return;
+        }
+        db.navidad.unshift({ id: Date.now(), legajo: legajo, operario: operario, fecha: estado === 'Entregada' ? new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : '---', estado: estado });
+        guardarDB();
+        document.getElementById('n-legajo').value = '';
+        document.getElementById('n-operario').value = '';
+        renderNavidad();
+      });
+    }
+
+    function confirmarEntregaNavidad(id) {
+      var item = db.navidad.find(function(n) { return n.id === id; });
+      if (item) {
+        item.estado = 'Entregada';
+        item.fecha = new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
+        guardarDB(); renderNavidad();
+      }
+    }
+
+    function renderNavidad() {
+      actualizarListasOperarios();
+      var q = document.getElementById('buscar-navidad') ? document.getElementById('buscar-navidad').value.toLowerCase() : '';
+      var filtrados = db.navidad.filter(function(n) { return n.legajo.toLowerCase().indexOf(q) !== -1 || n.operario.toLowerCase().indexOf(q) !== -1; });
+      var countEnt = document.getElementById('count-nav-entregadas');
+      var countPend = document.getElementById('count-nav-pendientes');
+      if (countEnt) countEnt.textContent = 'Entregadas: ' + db.navidad.filter(function(n) { return n.estado === 'Entregada'; }).length;
+      if (countPend) countPend.textContent = 'Pendientes: ' + db.navidad.filter(function(n) { return n.estado !== 'Entregada'; }).length;
+      var tablaNav = document.getElementById('tabla-navidad');
+      if (tablaNav) {
+        tablaNav.innerHTML = filtrados.map(function(n) {
+          return '<tr><td><strong>' + n.legajo + '</strong></td><td>' + n.operario + '</td><td>' + n.fecha + '</td><td><span class="badge ' + (n.estado === 'Entregada' ? 'badge-green' : 'badge-amber') + '">' + n.estado + '</span></td><td class="text-right">' + (n.estado !== 'Entregada' ? '<button type="button" onclick="confirmarEntregaNavidad(' + n.id + ')" class="btn-mini" style="background:#16a34a;color:#fff;margin-right:6px;">Confirmar Entrega</button>' : '') + '<button type="button" onclick="eliminarItem(\'navidad\', ' + n.id + ')" class="action-link link-red">Borrar</button></td></tr>';
+        }).join('');
+      }
+    }
+
+    var formMejoras = document.getElementById('form-mejoras');
+    if (formMejoras) {
+      formMejoras.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var fechaVal = document.getElementById('m-fecha').value;
+        var sectorVal = document.getElementById('m-sector').value.trim();
+        var tarea = document.getElementById('m-tarea').value.trim();
+        var resp = document.getElementById('m-responsable').value.trim();
+        var estadoVal = document.getElementById('m-estado').value;
+
+        if (!fechaVal || !sectorVal || !tarea || !resp) {
+          alert('Por favor complete todos los campos de mejora.');
+          return;
+        }
+
+        db.mejoras.unshift({ id: Date.now(), fecha: fechaVal, sector: sectorVal, tarea: tarea, responsable: resp, estado: estadoVal });
+        guardarDB();
+        document.getElementById('m-sector').value = '';
+        document.getElementById('m-tarea').value = '';
+        document.getElementById('m-responsable').value = '';
+        renderMejoras();
+      });
+    }
+
+    function renderMejoras() {
+      var pendientes = db.mejoras.filter(function(m) { return m.estado !== 'Completada'; }).length;
+      var countMej = document.getElementById('count-mejoras');
+      if (countMej) countMej.textContent = 'Pendientes: ' + pendientes;
+      var tablaMej = document.getElementById('tabla-mejoras');
+      if (tablaMej) {
+        tablaMej.innerHTML = db.mejoras.map(function(m) {
+          return '<tr><td>' + formatearFecha(m.fecha) + '</td><td><strong>' + m.sector + '</strong></td><td>' + m.tarea + '</td><td>' + m.responsable + '</td><td><span class="badge ' + (m.estado === 'Completada' ? 'badge-green' : 'badge-amber') + '">' + m.estado + '</span></td><td class="text-right"><button type="button" onclick="eliminarItem(\'mejoras\', ' + m.id + ')" class="action-link link-red">Borrar</button></td></tr>';
+        }).join('');
+      }
+    }
+
+    function eliminarItem(coleccion, id) {
+      if (db && db[coleccion]) {
+        db[coleccion] = db[coleccion].filter(function(item) { return item.id !== id; });
+        guardarDB();
+        renderizarTodo();
+      }
+    }
+
+    function renderizarTodo() {
+      try { renderizarTurnoActivoHTML(); } catch (e) {}
+      try { renderStock(); } catch (e) {}
+      try { renderEntregas(); } catch (e) {}
+      try { renderPlus(); } catch (e) {}
+      try { renderNavidad(); } catch (e) {}
+      try { renderMejoras(); } catch (e) {}
+    }
+  </script>
+</body>
+</html>
