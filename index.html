@@ -423,13 +423,13 @@
         </div>
       </section>
 
-      <!-- MÓDULO 4: PLUS CABINERO -->
+      <!-- MÓDULO 4: PLUS CABINERO (CON BUSCADOR DE HISTORIAL) -->
       <section id="mod-plus" class="mod-section hidden">
         <div class="card">
           <div class="card-header">
             <div>
               <h2 class="card-title">Control de Plus Cabinero</h2>
-              <p class="card-desc">Registro de entradas a cabina con autocompletado automático</p>
+              <p class="card-desc">Registro de entradas a cabina con autocompletado automático y búsqueda por operario</p>
             </div>
             <div class="badges">
               <span class="badge badge-green" id="total-entradas-plus">Entradas de Cabina: 0</span>
@@ -450,6 +450,12 @@
             <input type="number" id="p-entradas" min="1" value="1" placeholder="Cant. Entradas" />
             <button type="submit">+ Cargar Entrada</button>
           </form>
+
+          <!-- BUSCADOR DE HISTORIAL POR OPERARIO O LEGAJO -->
+          <div class="toolbar" style="background: #f0fdf4; padding: 12px; border: 1px solid #bbf7d0; border-radius: 10px; margin-bottom: 16px;">
+            <div style="font-weight: 700; font-size: 0.9rem; color: #166534;">🔍 Buscar Historial de Operario:</div>
+            <input type="text" id="buscar-plus-operario" onkeyup="renderPlus()" placeholder="Filtrar por nombre o legajo..." class="search-input" style="width: 300px;" />
+          </div>
 
           <div class="table-wrap">
             <table>
@@ -1183,16 +1189,25 @@
       var totalEntradas = db.plus.reduce(function(acc, p) { return acc + (parseInt(p.entradas, 10) || 1); }, 0);
       var totalPlus = document.getElementById('total-entradas-plus');
       if (totalPlus) totalPlus.textContent = 'Entradas de Cabina: ' + totalEntradas;
+      
+      var qPlus = document.getElementById('buscar-plus-operario') ? document.getElementById('buscar-plus-operario').value.toLowerCase().trim() : '';
+      var plusFiltrados = db.plus.filter(function(p) {
+        if (!qPlus) return true;
+        var matchLeg = p.legajo && p.legajo.toLowerCase().indexOf(qPlus) !== -1;
+        var matchOp = p.operario && p.operario.toLowerCase().indexOf(qPlus) !== -1;
+        return matchLeg || matchOp;
+      });
+
       var tablaPlus = document.getElementById('tabla-plus');
       if (tablaPlus) {
-        tablaPlus.innerHTML = db.plus.map(function(p) {
+        tablaPlus.innerHTML = plusFiltrados.map(function(p) {
           var ent = p.entradas || 1;
           var tur = p.turno || 'Turno Mañana';
           var badgeClass = 'badge-blue';
           if (tur === 'Turno Tarde') badgeClass = 'badge-green';
           if (tur === 'Turno Noche') badgeClass = 'badge-purple';
           return '<tr><td>' + formatearFecha(p.fecha) + '</td><td><strong>' + p.legajo + '</strong></td><td>' + p.operario + '</td><td>' + p.cabina + '</td><td><span class="badge ' + badgeClass + '">' + tur + '</span></td><td><span class="badge badge-green">' + ent + (ent === 1 ? ' entrada' : ' entradas') + '</span></td><td class="text-right"><button type="button" onclick="eliminarItem(\'plus\', ' + p.id + ')" class="action-link link-red">Eliminar</button></td></tr>';
-        }).join('');
+        }).join('') || '<tr><td colspan="7" style="text-align:center; color:#6b7280; padding:16px;">No se encontraron registros de plus cabinero para esa búsqueda.</td></tr>';
       }
     }
 
